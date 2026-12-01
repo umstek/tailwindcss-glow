@@ -47,7 +47,7 @@
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
     "oxfmt": "0.63.0",
-    "oxlint": "1.95.0",
+    "oxlint": "1.96.0",
     "tailwindcss": "^4.3.5",
     "vitest": "5.1.2"
   }
