@@ -66,10 +66,10 @@ This plugin generates the following utilities:
   position: absolute;
   background: inherit;
   z-index: -1;
-  width: 99%;
-  height: 98%;
-  top: 2px;
-  left: 0.4%;
+  top: 1px;
+  right: 1px;
+  bottom: -1px;
+  left: 1px;
   filter: blur(2px);
   opacity: 1;
 }
