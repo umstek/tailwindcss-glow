@@ -8,10 +8,10 @@
     "build": "tailwindcss -i input.css -o out.css --minify"
   },
   "dependencies": {
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "tailwindcss-glow": "link:.."
   },
   "devDependencies": {
-    "@tailwindcss/cli": "^4.3.3"
+    "@tailwindcss/cli": "^4.3.5"
   }
 }
