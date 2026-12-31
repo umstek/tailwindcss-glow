@@ -66,16 +66,21 @@ This plugin generates the following utilities:
   position: absolute;
   background: inherit;
   z-index: -1;
-  top: 1px;
-  right: 1px;
-  bottom: -1px;
-  left: 1px;
+  top: min(1px, 25%);
+  right: min(1px, 12.5%);
+  bottom: max(-1px, -25%);
+  left: min(1px, 12.5%);
   filter: blur(2px);
   opacity: 1;
 }
 
 /* Same for glow-dynamic-md, glow-dynamic-lg, glow-dynamic-xl and glow-dynamic-2xl */
 ```
+
+Dynamic glows use fixed pixel offsets until an element is too small. Each side is
+capped at 12.5% of its width, and the top and bottom offsets at 25% of its height.
+For example, `glow-dynamic-2xl` keeps its 12px side insets on a large card but uses
+3px per side on a 24px icon, leaving room to paint the glow.
 
 Dynamic glow styles cannot be extended, as of now. The built-in styles are `default`,
 `md`, `lg`, `xl`, `2xl` and `outline`. They have been designed to be visually similar,
@@ -163,6 +168,10 @@ pnpm test        # vitest integration tests build fixtures with @tailwindcss/cli
 pnpm lint        # oxlint
 pnpm run format  # oxfmt
 ```
+
+`pnpm test` also measures dynamic glow boxes in a locally installed headless Chrome,
+Chromium or Edge. Set `CHROME_BIN` to the executable if it is not in a standard
+location. Only that test is skipped when no browser is found.
 
 The `example/` directory contains a small static demo (run `pnpm build` inside it,
 then open `index.html`).

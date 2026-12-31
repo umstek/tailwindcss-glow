@@ -88,7 +88,7 @@ describe("legacy @config usage (JS options)", () => {
 });
 
 describe("dynamic glow utilities", () => {
-  test("use fixed pixel offsets instead of element-size percentages", async () => {
+  test("cap the pixel offsets independently on both axes", async () => {
     const dir = await createBuildDir({
       "input.css": '@import "tailwindcss";\n@plugin "tailwindcss-glow";\n',
       "index.html": [
@@ -104,22 +104,22 @@ describe("dynamic glow utilities", () => {
     dirs.push(dir);
     const css = await buildCss(dir);
 
-    for (const [cls, offsets] of [
-      [".glow-dynamic", ["top: 1px", "right: 1px", "bottom: -1px", "left: 1px"]],
-      [".glow-dynamic-md", ["top: 4px", "right: 1px", "bottom: -2px", "left: 1px"]],
-      [".glow-dynamic-lg", ["top: 10px", "right: 3px", "bottom: -4px", "left: 3px"]],
-      [".glow-dynamic-xl", ["top: 20px", "right: 5px", "bottom: -10px", "left: 5px"]],
-      [".glow-dynamic-2xl", ["top: 25px", "right: 12px", "bottom: -13px", "left: 12px"]],
+    for (const [cls, top, side, bottom] of [
+      [".glow-dynamic", 1, 1, -1],
+      [".glow-dynamic-md", 4, 1, -2],
+      [".glow-dynamic-lg", 10, 3, -4],
+      [".glow-dynamic-xl", 20, 5, -10],
+      [".glow-dynamic-2xl", 25, 12, -13],
     ]) {
       const match = css.match(new RegExp(`\\${cls}\\s*{[^{}]*&::after\\s*{([^}]*)}`));
       expect(match, `expected rule for ${cls}::after`).not.toBeNull();
       const rule = match[1];
-      expect(rule).not.toContain("%");
       expect(rule).not.toContain("width:");
       expect(rule).not.toContain("height:");
-      for (const offset of offsets) {
-        expect(rule).toContain(offset);
-      }
+      expect(rule).toContain(`top: min(${top}px, 25%)`);
+      expect(rule).toContain(`right: min(${side}px, 12.5%)`);
+      expect(rule).toContain(`bottom: max(${bottom}px, -25%)`);
+      expect(rule).toContain(`left: min(${side}px, 12.5%)`);
     }
   });
 });
