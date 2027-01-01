@@ -79,14 +79,30 @@ const dynamicGlowBase = {
   },
 };
 
+/**
+ * Keep the pixel offsets on larger hosts. Each side uses at most one eighth
+ * of the width, and the vertical offset is bounded by a quarter of the height.
+ * The negative bottom inset extends the box, so it needs max() rather than min().
+ *
+ * @param {number} top
+ * @param {number} side
+ * @param {number} bottom
+ */
+function dynamicInsets(top, side, bottom) {
+  const horizontal = `min(${side}px, 12.5%)`;
+  return {
+    top: `min(${top}px, 25%)`,
+    right: horizontal,
+    bottom: `max(${bottom}px, -25%)`,
+    left: horizontal,
+  };
+}
+
 const dynamicGlow = {
   ...dynamicGlowBase,
   "&::after": {
     ...dynamicGlowBase["&::after"],
-    width: "99%",
-    height: "98%",
-    top: "2px",
-    left: "0.4%",
+    ...dynamicInsets(1, 1, -1),
     filter: "blur(2px)",
     opacity: 1,
   },
@@ -96,10 +112,7 @@ const dynamicGlowMd = {
   ...dynamicGlowBase,
   "&::after": {
     ...dynamicGlowBase["&::after"],
-    width: "99%",
-    height: "98%",
-    top: "4px",
-    left: "0.5%",
+    ...dynamicInsets(4, 1, -2),
     filter: "blur(3px)",
     opacity: 0.7,
   },
@@ -109,10 +122,7 @@ const dynamicGlowLg = {
   ...dynamicGlowBase,
   "&::after": {
     ...dynamicGlowBase["&::after"],
-    width: "98%",
-    height: "98%",
-    top: "calc(4px + 2%)",
-    left: "1%",
+    ...dynamicInsets(10, 3, -4),
     filter: "blur(8px)",
     opacity: 0.7,
   },
@@ -122,10 +132,7 @@ const dynamicGlowXl = {
   ...dynamicGlowBase,
   "&::after": {
     ...dynamicGlowBase["&::after"],
-    width: "98%",
-    height: "96%",
-    top: "calc(12px + 4%)",
-    left: "1%",
+    ...dynamicInsets(20, 5, -10),
     filter: "blur(12px)",
     opacity: 0.53,
   },
@@ -135,10 +142,7 @@ const dynamicGlow2Xl = {
   ...dynamicGlowBase,
   "&::after": {
     ...dynamicGlowBase["&::after"],
-    width: "94%",
-    height: "94%",
-    top: "calc(20px + 4%)",
-    left: "3%",
+    ...dynamicInsets(25, 12, -13),
     filter: "blur(22px)",
     opacity: 0.84,
   },

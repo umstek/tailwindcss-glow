@@ -87,6 +87,43 @@ describe("legacy @config usage (JS options)", () => {
   });
 });
 
+describe("dynamic glow utilities", () => {
+  test("cap the pixel offsets independently on both axes", async () => {
+    const dir = await createBuildDir({
+      "input.css": '@import "tailwindcss";\n@plugin "tailwindcss-glow";\n',
+      "index.html": [
+        "glow-dynamic",
+        "glow-dynamic-md",
+        "glow-dynamic-lg",
+        "glow-dynamic-xl",
+        "glow-dynamic-2xl",
+      ]
+        .map((cls) => `<div class="${cls}"></div>`)
+        .join("\n"),
+    });
+    dirs.push(dir);
+    const css = await buildCss(dir);
+
+    for (const [cls, top, side, bottom] of [
+      [".glow-dynamic", 1, 1, -1],
+      [".glow-dynamic-md", 4, 1, -2],
+      [".glow-dynamic-lg", 10, 3, -4],
+      [".glow-dynamic-xl", 20, 5, -10],
+      [".glow-dynamic-2xl", 25, 12, -13],
+    ]) {
+      const match = css.match(new RegExp(`\\${cls}\\s*{[^{}]*&::after\\s*{([^}]*)}`));
+      expect(match, `expected rule for ${cls}::after`).not.toBeNull();
+      const rule = match[1];
+      expect(rule).not.toContain("width:");
+      expect(rule).not.toContain("height:");
+      expect(rule).toContain(`top: min(${top}px, 25%)`);
+      expect(rule).toContain(`right: min(${side}px, 12.5%)`);
+      expect(rule).toContain(`bottom: max(${bottom}px, -25%)`);
+      expect(rule).toContain(`left: min(${side}px, 12.5%)`);
+    }
+  });
+});
+
 describe("package entry points", () => {
   test("ESM wrapper exposes the plugin as the default export", async () => {
     const glow = await import("../index.mjs");
